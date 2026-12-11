@@ -1,23 +1,11 @@
 import type { Metadata } from "next";
-import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
-
-const dmSans = DM_Sans({ 
-  subsets: ["latin"], 
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-dm-sans" 
-});
-
-const playfair = Playfair_Display({ 
-  subsets: ["latin"], 
-  weight: ["600", "700", "800"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair" 
-});
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/inter";
 
 export const metadata: Metadata = {
   title: "Café Chic",
-  description: "Menu Restaurant",
+  description: "Café Chic - Café Restaurant",
 };
 
 export default function RootLayout({
@@ -27,9 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className={`${dmSans.variable} ${playfair.variable} font-sans antialiased`}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
