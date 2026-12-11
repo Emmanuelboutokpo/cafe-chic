@@ -27,3 +27,78 @@
   color:#fff; 
 }
 .brand-subtitle {color:#fff; margin-top:8px; font-size:11px; font-weight:700; letter-spacing:4px; }
+
+.cafe-page-background {
+  background-image:
+    linear-gradient(rgba(250, 241, 228, 0.755), rgba(250, 241, 228, 0.225)),
+    url("/images/cafe-chic-bg.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+
+/* =================================
+   IMPRESSION TICKET CAFÉ CHIC
+================================= */
+
+@media print {
+
+  @page {
+    size: 80mm 250mm;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 80mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  /* Masquer la racine de l'application */
+  body > *:not(#thermal-ticket) {
+    display: none !important;
+  }
+
+  /* Afficher uniquement le ticket */
+  body > #thermal-ticket {
+    display: block !important;
+    position: static !important;
+
+    width: 72mm !important;
+    min-width: 72mm !important;
+    max-width: 72mm !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 2mm !important;
+
+    box-sizing: border-box !important;
+
+    color: #000 !important;
+    background: #fff !important;
+
+    overflow: visible !important;
+  }
+
+  #thermal-ticket * {
+    visibility: visible !important;
+  }
+
+  #thermal-ticket > div {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
