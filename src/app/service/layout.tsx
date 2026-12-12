@@ -8,6 +8,7 @@ import {
   History,
   LogOut,
   Menu,
+  Monitor,
   PanelLeftClose,
   Receipt,
   Utensils,
@@ -26,6 +27,27 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
 
   return (
+    <>
+      <section className="min-h-dvh w-full bg-[#FAF1E4] px-6 py-10 flex md:hidden items-center justify-center">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-[#E8DCCB] bg-white p-8 text-center shadow-[0_20px_60px_-24px_rgba(12,61,33,0.28)]">
+            <div className="absolute -right-12 -top-14 h-36 w-36 rounded-full bg-[#FCE08B]/50" />
+            <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0C3D21] text-[#FCE08B] shadow-lg">
+              <Monitor size={30} aria-hidden="true" />
+            </div>
+            <img src="/images/logo.png" alt="Café Chic" className="mx-auto mb-4 h-16 w-auto object-contain" />
+            <p className="mb-2 font-title text-xs font-semibold uppercase tracking-[0.2em] text-[#8B3A1A]">
+              Une expérience sur grand écran
+            </p>
+            <h1 className="mb-3 font-serif text-2xl font-bold text-[#0C3D21]">
+              Café Chic est disponible sur tablette et ordinateur
+            </h1>
+            <p className="font-body text-sm leading-6 text-[#635E54]">
+              Pour consulter le menu et passer votre commande, ouvrez cette page sur une tablette ou un ordinateur.
+            </p>
+            <div className="mx-auto mt-6 bg-cover bg-center bg-no-repeat h-1 w-16 rounded-full bg-[#E69E24]" />
+          </div>
+        </section>
+    
     <div className="relative min-h-dvh bg-[#FAF1E4] font-body text-[#1A241E] antialiased md:flex">
       <div className="relative z-30 hidden w-16 shrink-0 md:block xl:w-[260px]">
         <aside
@@ -126,5 +148,6 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
         {children}
       </div>
     </div>
+    </>
   );
 }
