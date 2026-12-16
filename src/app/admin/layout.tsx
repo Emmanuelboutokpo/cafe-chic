@@ -1,11 +1,9 @@
-"use client";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 
-export default function AdminLayout() {
- 
-  return (
-    <div className="mx-auto w-full max-w-7xl space-y-8">
-  
-    </div>
-  );
+export default function AdminLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return <RoleGuard role="admin">{children}</RoleGuard>;
 }
-  

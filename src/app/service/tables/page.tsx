@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useCafeStore } from "@/store";
+import type { DiningTable, TableCategory, TableStatus } from "@/types/cafe";
 import {
   Bell,
   CalendarDays,
@@ -33,31 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type TableStatus = "Libre" | "Occupée" | "En attente";
-type TableCategory = "Ordinaire" | "VIP";
-type TableData = {
-  id: string;
-  capacity: number;
-  status: TableStatus;
-  category: TableCategory;
-  time?: string;
-  amount?: number;
-};
-
-const initialTables: TableData[] = [
-  { id: "Table 01", capacity: 2, status: "Libre", category: "Ordinaire" },
-  { id: "Table 02", capacity: 4, status: "Occupée", category: "VIP", time: "Il y a 45 min", amount: 12500 },
-  { id: "Table 03", capacity: 2, status: "En attente", category: "Ordinaire", time: "Il y a 1h", amount: 8000 },
-  { id: "Table 04", capacity: 6, status: "Occupée", category: "Ordinaire", time: "Il y a 15 min", amount: 24000 },
-  { id: "Table 05", capacity: 4, status: "Libre", category: "VIP" },
-  { id: "Table 06", capacity: 2, status: "Libre", category: "Ordinaire" },
-  { id: "Table 07", capacity: 4, status: "Occupée", category: "Ordinaire", time: "Il y a 5 min", amount: 3500 },
-  { id: "Table 08", capacity: 8, status: "En attente", category: "VIP", time: "Il y a 2h", amount: 45000 },
-  { id: "Table 09", capacity: 2, status: "Libre", category: "Ordinaire" },
-  { id: "Table 10", capacity: 4, status: "Libre", category: "Ordinaire" },
-  { id: "Table 11", capacity: 2, status: "Occupée", category: "Ordinaire", time: "Il y a 20 min", amount: 6000 },
-  { id: "Table 12", capacity: 4, status: "Occupée", category: "VIP", time: "Il y a 1 min", amount: 9000 },
-];
+type TableData = DiningTable;
 
 const formatPrice = (price: number) => `${price.toLocaleString("fr-FR")} FCFA`;
 const TABLES_PER_PAGE = 4;
@@ -92,10 +70,13 @@ const categoryFilters: { label: string; value: "Toutes" | TableCategory }[] = [
 ];
 
 export default function TablesDashboard() {
+  const tables = useCafeStore((state) => state.tables);
   const [activeTab, setActiveTab] = useState<"Plan de salle" | "Liste">("Plan de salle");
   const [statusFilter, setStatusFilter] = useState<"Toutes" | TableStatus>("Toutes");
   const [categoryFilter, setCategoryFilter] = useState<"Toutes" | TableCategory>("Toutes");
-  const [selectedTable, setSelectedTable] = useState<TableData | null>(initialTables[11]);
+  const [selectedTable, setSelectedTable] = useState<TableData | null>(() =>
+    tables.find((table) => table.id === "Table 12") ?? tables[0] ?? null
+  );
   const [currentPage, setCurrentPage] = useState(1);
 
   const matchesFilters = (
@@ -104,7 +85,7 @@ export default function TablesDashboard() {
     category: "Toutes" | TableCategory
   ) => (status === "Toutes" || table.status === status) &&
     (category === "Toutes" || table.category === category);
-  const filteredTables = initialTables.filter((table) =>
+  const filteredTables = tables.filter((table) =>
     matchesFilters(table, statusFilter, categoryFilter)
   );
   const pageCount = Math.max(1, Math.ceil(filteredTables.length / TABLES_PER_PAGE));
@@ -115,22 +96,22 @@ export default function TablesDashboard() {
   const firstVisibleTable = filteredTables.length === 0 ? 0 : (currentPage - 1) * TABLES_PER_PAGE + 1;
   const lastVisibleTable = Math.min(currentPage * TABLES_PER_PAGE, filteredTables.length);
   const statusCounts = {
-    Toutes: initialTables.length,
-    Libre: initialTables.filter((table) => table.status === "Libre").length,
-    Occupée: initialTables.filter((table) => table.status === "Occupée").length,
-    "En attente": initialTables.filter((table) => table.status === "En attente").length,
+    Toutes: tables.length,
+    Libre: tables.filter((table) => table.status === "Libre").length,
+    Occupée: tables.filter((table) => table.status === "Occupée").length,
+    "En attente": tables.filter((table) => table.status === "En attente").length,
   };
   const categoryCounts = {
-    Toutes: initialTables.length,
-    Ordinaire: initialTables.filter((table) => table.category === "Ordinaire").length,
-    VIP: initialTables.filter((table) => table.category === "VIP").length,
+    Toutes: tables.length,
+    Ordinaire: tables.filter((table) => table.category === "Ordinaire").length,
+    VIP: tables.filter((table) => table.category === "VIP").length,
   };
 
   const selectStatus = (status: "Toutes" | TableStatus) => {
     setStatusFilter(status);
     setCurrentPage(1);
     if (!selectedTable || !matchesFilters(selectedTable, status, categoryFilter)) {
-      setSelectedTable(initialTables.find((table) => matchesFilters(table, status, categoryFilter)) ?? null);
+      setSelectedTable(tables.find((table) => matchesFilters(table, status, categoryFilter)) ?? null);
     }
   };
 
@@ -138,7 +119,7 @@ export default function TablesDashboard() {
     setCategoryFilter(category);
     setCurrentPage(1);
     if (!selectedTable || !matchesFilters(selectedTable, statusFilter, category)) {
-      setSelectedTable(initialTables.find((table) => matchesFilters(table, statusFilter, category)) ?? null);
+      setSelectedTable(tables.find((table) => matchesFilters(table, statusFilter, category)) ?? null);
     }
   };
 

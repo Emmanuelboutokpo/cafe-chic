@@ -13,7 +13,8 @@ import {
   Receipt,
   Utensils,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { RoleGuard } from "@/components/auth/RoleGuard";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 const serviceNavigation = [
   { label: "Commandes", href: "/service", icon: Receipt, badge: "3" },
@@ -27,6 +28,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
 
   return (
+    <RoleGuard role="server">
     <>
       <section className="min-h-dvh w-full bg-[#FAF1E4] px-6 py-10 flex md:hidden items-center justify-center">
           <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-[#E8DCCB] bg-white p-8 text-center shadow-[0_20px_60px_-24px_rgba(12,61,33,0.28)]">
@@ -130,8 +132,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         <div className={`relative pb-6 ${sidebarExpanded ? "px-4" : "px-2 xl:px-4"}`}>
-          <Button
-            variant="outline"
+          <LogoutButton
             title={sidebarExpanded ? undefined : "Déconnexion"}
             className={`relative z-10 h-12 w-full rounded-xl border-gray-500 bg-transparent text-white hover:bg-white/10 hover:text-white ${
               sidebarExpanded ? "justify-start gap-3" : "justify-center px-0 xl:justify-start xl:gap-3"
@@ -139,7 +140,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
           >
             <LogOut size={18} />
             <span className={sidebarExpanded ? "" : "hidden xl:inline"}>Déconnexion</span>
-          </Button>
+          </LogoutButton>
         </div>
         </aside>
       </div>
@@ -149,5 +150,6 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       </div>
     </div>
     </>
+    </RoleGuard>
   );
 }

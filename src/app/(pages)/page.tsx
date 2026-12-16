@@ -3,37 +3,22 @@
 import { useState } from "react";
 import Payments from "@/components/Payments";
 import Orders from "@/components/Orders";
-import type { CartItem, PaymentMethod, Product } from "@/lib/cafe-order";
+import type { PaymentMethod } from "@/lib/cafe-order";
 import SuccessPage from "@/components/Success";
-import { products } from "@/data/propertyData";
+import { useCafeStore } from "@/store";
 
 
 export default function CafeChicOrderingPage() {
   const [view, setView] = useState<"menu" | "payment" | "success">("menu");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
-  const [cart, setCart] = useState<CartItem[]>([
-    { ...products[2], quantity: 1 },
-    { ...products[5], quantity: 1 },
-    { ...products[4], quantity: 1 },
-  ]);
+  const products = useCafeStore((state) => state.products);
+  const cart = useCafeStore((state) => state.cart);
+  const addToCart = useCafeStore((state) => state.addToCart);
+  const changeCartQuantity = useCafeStore((state) => state.changeCartQuantity);
+  const submitCustomerOrder = useCafeStore((state) => state.submitCustomerOrder);
 
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-  function addToCart(product: Product) {
-    setCart((current) => {
-      const existing = current.find((item) => item.id === product.id);
-      return existing
-        ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
-        : [...current, { ...product, quantity: 1 }];
-    });
-  }
-
-  function changeQuantity(id: number, delta: number) {
-    setCart((current) => current
-      .map((item) => item.id === id ? { ...item, quantity: item.quantity + delta } : item)
-      .filter((item) => item.quantity > 0));
-  }
 
   if (view === "payment") {
     return (
@@ -43,7 +28,9 @@ export default function CafeChicOrderingPage() {
         paymentMethod={paymentMethod}
         onPaymentMethodChange={setPaymentMethod}
         onBack={() => setView("menu")}
-        onPaymentComplete={() => setView("success")}
+        onPaymentComplete={() => {
+          if (submitCustomerOrder(paymentMethod)) setView("success");
+        }}
       />
     );
   }
@@ -66,7 +53,7 @@ export default function CafeChicOrderingPage() {
       count={count}
       total={total}
       onAddToCart={addToCart}
-      onChangeQuantity={changeQuantity}
+      onChangeQuantity={changeCartQuantity}
       onCheckout={() => setView("payment")}
     />
   );

@@ -6,6 +6,8 @@ import {
   Search, CheckCircle2, Download,
   CalendarDays
 } from "lucide-react";
+import { useCafeStore } from "@/store";
+import type { CafeOrder } from "@/types/cafe";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,7 +28,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// --- DONNÉES MOCKÉES (Historique) ---
 type Order = {
   id: string;
   table: string;
@@ -38,57 +39,31 @@ type Order = {
   total: number;
 };
 
-const historicalOrders: Order[] = [
-  {
-    id: "CC-0281",
-    table: "Table 12",
-    date: "08 Déc. 2026",
-    time: "08:30",
-    itemsCount: 3,
-    paymentMethod: "Mobile Money",
-    total: 9000,
-    items: [
-      { name: "Burger Chic", price: 4000, qty: 1, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=200&auto=format&fit=crop" },
-      { name: "Jus d’orange", price: 1500, qty: 1, image: "https://images.unsplash.com/photo-1600271886742-f049cd451b02?q=80&w=200&auto=format&fit=crop" },
-      { name: "Salade poulet", price: 3500, qty: 1, image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-  {
-    id: "CC-0280",
-    table: "Table 05",
-    date: "08 Déc. 2026",
-    time: "08:15",
-    itemsCount: 2,
-    paymentMethod: "Espèces",
-    total: 6500,
-    items: [
-      { name: "Poulet braisé", price: 3500, qty: 1, image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?q=80&w=200&auto=format&fit=crop" },
-      { name: "Riz sauté", price: 3000, qty: 1, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-  {
-    id: "CC-0279",
-    table: "Table 08",
-    date: "07 Déc. 2026",
-    time: "19:45",
-    itemsCount: 4,
-    paymentMethod: "Mobile Money",
-    total: 12000,
-    items: [
-      { name: "Spaghetti bolo", price: 3000, qty: 2, image: "https://images.unsplash.com/photo-1622973536968-3ead9e780960?q=80&w=200&auto=format&fit=crop" },
-      { name: "Burger Chic", price: 4000, qty: 1, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=200&auto=format&fit=crop" },
-      { name: "Jus d’orange", price: 2000, qty: 1, image: "https://images.unsplash.com/photo-1600271886742-f049cd451b02?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-];
-
 const formatPrice = (price: number) => `${price.toLocaleString("fr-FR")} FCFA`;
 const ORDERS_PER_PAGE = 25;
+
+function toHistoricalOrder(order: CafeOrder): Order {
+  return {
+    id: order.id,
+    table: order.table,
+    date: new Intl.DateTimeFormat("fr-FR", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }).format(new Date(`${order.date}T00:00:00`)),
+    time: order.time,
+    itemsCount: order.items.reduce((count, item) => count + item.quantity, 0),
+    paymentMethod: order.paymentMethod ?? "Espèces",
+    items: order.items.map((item) => ({ ...item, qty: item.quantity })),
+    total: order.total,
+  };
+}
 
 export default function Historique() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const historicalOrders = useCafeStore((state) => state.historicalOrders).map(toHistoricalOrder);
 
   // Filtrage de la recherche (par ID ou par Table)
   const filteredOrders = historicalOrders.filter(

@@ -1,4 +1,11 @@
-export type Category = "Tout" | "Plats" | "Boissons" | "Desserts" | "Accompagnements";
+export type Category =
+  | "Tout"
+  | "Plats"
+  | "Boissons"
+  | "Desserts"
+  | "Accompagnements"
+  | "Petits-déjeuners"
+  | "Snacks";
 
 export type Product = {
   id: number;

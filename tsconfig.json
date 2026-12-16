@@ -20,6 +20,9 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
+      "@/lib/api-client": ["./lib/api-client"],
+      "@/lib/auth-api": ["./lib/auth-api"],
+      "@/lib/*": ["./src/lib/*"],
       "@/store": ["./store"],
       "@/store/*": ["./store/*"],
       "@/data/*": ["./data/*"],

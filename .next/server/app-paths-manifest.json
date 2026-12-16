@@ -1,8 +1,8 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
-  "/service/page": "app/service/page.js",
+  "/login/page": "app/login/page.js",
+  "/admin/depenses/page": "app/admin/depenses/page.js",
+  "/admin/page": "app/admin/page.js",
   "/service/service-en-cours/page": "app/service/service-en-cours/page.js",
-  "/service/historique/page": "app/service/historique/page.js",
-  "/(pages)/page": "app/(pages)/page.js",
-  "/service/tables/page": "app/service/tables/page.js"
+  "/service/tables/page": "app/service/tables/page.js",
+  "/service/page": "app/service/page.js"
 }

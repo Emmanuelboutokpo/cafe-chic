@@ -6,6 +6,8 @@ import {
   Utensils, Receipt, FileText, CheckCircle2,
   CalendarDays
 } from "lucide-react";
+import { useCafeStore } from "@/store";
+import type { CafeOrder } from "@/types/cafe";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -24,63 +26,35 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// --- DONNÉES MOCKÉES ---
-type OrderStatus = "En service" | "Prêt" | "Servi";
 type Order = {
   id: string;
   table: string;
   time: string;
   itemsCount: number;
-  status: OrderStatus;
+  status: CafeOrder["status"];
   items: { name: string; price: number; qty: number; image: string }[];
   total: number;
 };
 
-// On simule des commandes déjà "En service" (acceptées par le serveur)
-const initialOrders: Order[] = [
-  {
-    id: "CC-0284",
-    table: "Table 03",
-    time: "Il y a 10 min",
-    itemsCount: 2,
-    status: "En service",
-    total: 5500,
-    items: [
-      { name: "Riz sauté", price: 3000, qty: 1, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=200&auto=format&fit=crop" },
-      { name: "Jus d’orange", price: 1500, qty: 1, image: "https://images.unsplash.com/photo-1600271886742-f049cd451b02?q=80&w=200&auto=format&fit=crop" },
-      { name: "Eau minérale", price: 1000, qty: 1, image: "https://images.unsplash.com/photo-1523362628745-0c100150b504?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-  {
-    id: "CC-0283",
-    table: "Table 07",
-    time: "Il y a 15 min",
-    itemsCount: 1,
-    status: "Prêt", // La cuisine a terminé, le serveur doit l'apporter
-    total: 4000,
-    items: [
-      { name: "Burger Chic", price: 4000, qty: 1, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-  {
-    id: "CC-0282",
-    table: "Table 10",
-    time: "Il y a 20 min",
-    itemsCount: 3,
-    status: "En service",
-    total: 10500,
-    items: [
-      { name: "Poulet braisé", price: 3500, qty: 1, image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?q=80&w=200&auto=format&fit=crop" },
-      { name: "Spaghetti bolo", price: 3000, qty: 2, image: "https://images.unsplash.com/photo-1622973536968-3ead9e780960?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-];
+function toOrderView(order: CafeOrder): Order {
+  return {
+    id: order.id,
+    table: order.table,
+    time: order.time,
+    itemsCount: order.items.reduce((count, item) => count + item.quantity, 0),
+    status: order.status,
+    items: order.items.map((item) => ({ ...item, qty: item.quantity })),
+    total: order.total,
+  };
+}
 
 const formatPrice = (price: number) => `${price.toLocaleString("fr-FR")} FCFA`;
 const ORDERS_PER_PAGE = 25;
 
 export default function ServiceEnCours() {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const serviceOrders = useCafeStore((state) => state.serviceOrders);
+  const updateServiceOrder = useCafeStore((state) => state.updateServiceOrder);
+  const orders = serviceOrders.filter((order) => order.status === "En service" || order.status === "Prêt").map(toOrderView);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"Toutes" | "En préparation" | "Prêt à servir">("Toutes");
   const [currentPage, setCurrentPage] = useState(1);
@@ -101,7 +75,7 @@ export default function ServiceEnCours() {
 
   // Action : Marquer la commande comme servie
   const handleMarkServed = (id: string) => {
-    setOrders((current) => current.filter(o => o.id !== id));
+    updateServiceOrder(id, "Servi");
     setSelectedOrderId(null);
     setCurrentPage(1);
   };

@@ -5,6 +5,8 @@ import {
   Bell, Check, ChevronLeft, ChevronRight, Receipt, Utensils, X, FileText,
   CalendarDays
 } from "lucide-react";
+import { useCafeStore } from "@/store";
+import type { CafeOrder } from "@/types/cafe";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,79 +25,56 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-// --- DONNÉES MOCKÉES ---
-type OrderStatus = "Nouveau" | "En service" | "Servi";
 type Order = {
   id: string;
   table: string;
   time: string;
   itemsCount: number;
-  status: OrderStatus;
+  status: CafeOrder["status"];
   items: { name: string; price: number; qty: number; image: string }[];
   total: number;
 };
 
-const initialOrders: Order[] = [
-  {
-    id: "CC-0287",
-    table: "Table 12",
-    time: "Il y a 1 min",
-    itemsCount: 3,
-    status: "Nouveau",
-    total: 9000,
-    items: [
-      { name: "Burger Chic", price: 4000, qty: 1, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=200&auto=format&fit=crop" },
-      { name: "Jus d’orange", price: 1500, qty: 1, image: "https://images.unsplash.com/photo-1600271886742-f049cd451b02?q=80&w=200&auto=format&fit=crop" },
-      { name: "Salade poulet", price: 3500, qty: 1, image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-  {
-    id: "CC-0286",
-    table: "Table 05",
-    time: "Il y a 3 min",
-    itemsCount: 2,
-    status: "Nouveau",
-    total: 6500,
-    items: [
-      { name: "Poulet braisé", price: 3500, qty: 1, image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?q=80&w=200&auto=format&fit=crop" },
-      { name: "Riz sauté", price: 3000, qty: 1, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=200&auto=format&fit=crop" },
-    ],
-  },
-  {
-    id: "CC-0285",
-    table: "Table 08",
-    time: "Il y a 5 min",
-    itemsCount: 4,
-    status: "Nouveau",
-    total: 12000,
-    items: [],
-  },
-];
+function toOrderView(order: CafeOrder): Order {
+  return {
+    id: order.id,
+    table: order.table,
+    time: order.time,
+    itemsCount: order.items.reduce((count, item) => count + item.quantity, 0),
+    status: order.status,
+    items: order.items.map((item) => ({ ...item, qty: item.quantity })),
+    total: order.total,
+  };
+}
 
 const formatPrice = (price: number) => `${price.toLocaleString("fr-FR")} FCFA`;
 const ORDERS_PER_PAGE = 25;
 
 export default function ServeurDashboard() {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const serviceOrders = useCafeStore((state) => state.serviceOrders);
+  const historicalOrders = useCafeStore((state) => state.historicalOrders);
+  const updateServiceOrder = useCafeStore((state) => state.updateServiceOrder);
+  const removeServiceOrder = useCafeStore((state) => state.removeServiceOrder);
+  const orders = [...serviceOrders, ...historicalOrders].map(toOrderView);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"Nouvelles" | "En service" | "Servies">("Nouvelles");
   const [currentPage, setCurrentPage] = useState(1);
 
   // Actions sur les commandes
   const handleAccept = (id: string) => {
-    setOrders((current) => current.map(o => o.id === id ? { ...o, status: "En service" } : o));
+    updateServiceOrder(id, "En service");
     setActiveTab("En service"); // Bascule automatiquement vers l'onglet en service
     setCurrentPage(1);
   };
 
   const handleRefuse = (id: string) => {
-    setOrders((current) => current.filter(o => o.id !== id));
+    removeServiceOrder(id);
     setSelectedOrderId(null);
     setCurrentPage(1);
   };
 
   const handleMarkServed = (id: string) => {
-    setOrders((current) => current.map(o => o.id === id ? { ...o, status: "Servi" } : o));
+    updateServiceOrder(id, "Servi");
     setActiveTab("Servies");
     setCurrentPage(1);
   };
